@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+artifacts/
+out/
+TestResults/
+*.clipproj.json

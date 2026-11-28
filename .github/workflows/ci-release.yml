@@ -1,0 +1,81 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install FFmpeg for integration tests
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+          }
+          ffmpeg -version | Select-Object -First 2
+
+      - name: Build solution
+        run: dotnet build TheGameClipper.sln -c Release
+
+      - name: Run test suite
+        run: dotnet run --project tests/TheGameClipper.Tests/TheGameClipper.Tests.csproj -c Release --no-build
+
+      - name: Publish Windows release packages
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          New-Item -ItemType Directory -Force -Path dist/portable, dist/standalone, release-assets | Out-Null
+
+          dotnet publish src/TheGameClipper.App/TheGameClipper.App.csproj `
+            -c Release -r win-x64 --self-contained false `
+            -p:PublishSingleFile=true `
+            -p:DebugType=none `
+            -p:Version=$version `
+            -o dist/portable
+
+          Copy-Item README.md dist/portable/README.md
+          Compress-Archive -Path dist/portable/* -DestinationPath "release-assets/TheGameClipper-$tag-win-x64-portable.zip" -Force
+
+          dotnet publish src/TheGameClipper.App/TheGameClipper.App.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none `
+            -p:Version=$version `
+            -o dist/standalone
+
+          Copy-Item README.md dist/standalone/README.md
+          Compress-Archive -Path dist/standalone/* -DestinationPath "release-assets/TheGameClipper-$tag-win-x64-standalone.zip" -Force
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release create "$tag" `
+            "release-assets/TheGameClipper-$tag-win-x64-portable.zip" `
+            "release-assets/TheGameClipper-$tag-win-x64-standalone.zip" `
+            --title "TheGameClipper $tag" `
+            --notes "Initial release of **TheGameClipper** ($tag) — native Windows WPF batch game recording auto-clipper with local audio/motion/silence/Whisper heuristics, user intent steering, and NVIDIA NVENC hardware export (with automatic Intel QSV / AMD AMF / CPU fallback).`n`n### Downloads`n- **TheGameClipper-$tag-win-x64-standalone.zip**: Self-contained single-file Windows x64 executable (no .NET runtime install required).`n- **TheGameClipper-$tag-win-x64-portable.zip**: Lightweight Windows x64 executable (requires .NET 10 Desktop Runtime).`n`n> Requires \`ffmpeg.exe\` & \`ffprobe.exe\` on PATH (or \`winget install Gyan.FFmpeg\`). Optional \`whisper-cli.exe\` can be configured inside Settings."

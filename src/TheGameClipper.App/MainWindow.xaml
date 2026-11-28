@@ -1,0 +1,484 @@
+<Window x:Class="TheGameClipper.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TheGameClipper"
+        Width="1360"
+        Height="840"
+        MinWidth="980"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- MINIMAL TOP HEADER -->
+        <Border Grid.Row="0" Background="{StaticResource BrushBgPanel}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1" Padding="14,9">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#76B900" CornerRadius="5" Padding="7,3" Margin="0,0,10,0">
+                        <TextBlock Text="NVENC" FontWeight="Bold" FontSize="10" Foreground="#0B0F14" />
+                    </Border>
+                    <TextBlock Text="TheGameClipper" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Hardware & Whisper Status Pills -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border Background="{StaticResource BrushBgCard}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="14" Padding="11,4" Margin="0,0,8,0"
+                            ToolTip="{Binding HardwareStatusDetail}">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource BrushAccentAmber}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsNvencReady}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource BrushAccentNvenc}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding HardwareStatusTitle}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource BrushBgCard}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="14" Padding="11,4">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource BrushTextMuted}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsWhisperReady}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource BrushAccentCyan}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding WhisperStatusText}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Open Output" Command="{Binding OpenOutputFolderCommand}" Padding="10,5" Margin="0,0,6,0" />
+                    <Button Content="Settings" Command="{Binding ToggleSettingsCommand}" Padding="10,5" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN WORKSPACE + OPTIONAL SETTINGS DRAWER -->
+        <Grid Grid.Row="1" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="265" MinWidth="220" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: BATCH RECORDINGS QUEUE -->
+            <Border Grid.Column="0" Background="{StaticResource BrushBgPanel}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource BrushBgInput}" BorderBrush="#2D3B4E" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="Drop Game Recordings" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock Text="Videos or folders" FontSize="11" Foreground="{StaticResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,2,0,8" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Content="+ Videos" Command="{Binding AddFilesCommand}" Padding="6,5" />
+                                <Button Grid.Column="2" Content="+ Folder" Command="{Binding AddFolderCommand}" Padding="6,5" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Sources.Count, StringFormat='Queue ({0})'}" FontSize="12" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="Remove" Command="{Binding RemoveSelectedVideoCommand}" Padding="6,2" FontSize="11" Margin="0,0,4,0" />
+                        <Button Grid.Column="2" Content="Clear" Command="{Binding ClearQueueCommand}" Padding="6,2" FontSize="11" />
+                    </Grid>
+
+                    <ListBox Grid.Row="2" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding FilePath}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding ClipCount, StringFormat='{}{0} clips'}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushAccentNvenc}" Margin="6,0,0,0" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding MetadataSummary}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,0,3" TextTrimming="CharacterEllipsis" />
+                                    <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100" Margin="0,2,0,3"
+                                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="{StaticResource BrushAccentCyan}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- CENTER: PROMPT + PLAYER + CLIPS + EXPORT -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="260" MinHeight="200" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 1. HERO USER INPUT BAR -->
+                <Border Grid.Row="0" Background="{StaticResource BrushBgPanel}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="185" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ComboBox Grid.Column="0" ItemsSource="{Binding AvailablePresets}" SelectedValue="{Binding SelectedPreset}" SelectedValuePath="Value" DisplayMemberPath="Label" />
+
+                            <Grid Grid.Column="2">
+                                <TextBox x:Name="PromptTextBox"
+                                         Text="{Binding UserPrompt, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Describe what to clip (e.g. 'loud laughter, clutch moments, &quot;clip that&quot;, 15-25s, top 8')"
+                                         VerticalContentAlignment="Center">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding AutoClipCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                                <TextBlock IsHitTestVisible="False"
+                                           VerticalAlignment="Center"
+                                           Margin="10,0,10,0"
+                                           Foreground="#5D6B7D"
+                                           Text="Describe what to clip (e.g. &quot;loud reactions, clutch, 'clip that', 10-20s&quot;) — press Enter">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=PromptTextBox}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+
+                            <StackPanel Grid.Column="4" Orientation="Horizontal">
+                                <Button Content="Auto Clip" Style="{StaticResource PrimaryCyanButton}" Command="{Binding AutoClipCommand}"
+                                        Visibility="{Binding IsAnalyzing, Converter={StaticResource InvBoolToVis}}" Padding="16,6" />
+                                <Button Content="Cancel" Background="#7F1D1D" BorderBrush="#EF4444" Command="{Binding CancelAnalysisCommand}"
+                                        Visibility="{Binding IsAnalyzing, Converter={StaticResource BoolToVis}}" Padding="16,6" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding IntentSummaryText}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" Margin="2,5,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. COMPACT PREVIEW PLAYER + SIGNAL STRIP -->
+                <Border Grid.Row="1" Background="{StaticResource BrushBgPanel}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="#05070A" CornerRadius="6" ClipToBounds="True">
+                            <Grid>
+                                <MediaElement x:Name="PreviewPlayer"
+                                              LoadedBehavior="Manual"
+                                              UnloadedBehavior="Stop"
+                                              Stretch="Uniform"
+                                              MediaOpened="PreviewPlayer_MediaOpened"
+                                              MediaEnded="PreviewPlayer_MediaEnded"
+                                              MediaFailed="PreviewPlayer_MediaFailed" />
+                                <Image x:Name="FallbackPreviewFrame"
+                                       Visibility="Collapsed"
+                                       Stretch="Uniform" />
+                                <TextBlock x:Name="PlayerOverlayPlaceholder"
+                                           Text="Add game recordings and click Auto Clip"
+                                           Foreground="{StaticResource BrushTextMuted}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                                <Border Background="#AA0B0F14" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Padding="8,3" CornerRadius="4">
+                                    <TextBlock x:Name="ActivePlayerBadge" Text="No video loaded" FontSize="11" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="1" Background="#090D13" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="4" Margin="0,6,0,4" Height="26"
+                                MouseLeftButtonDown="SignalTimelineCanvas_MouseLeftButtonDown" Cursor="Hand"
+                                ToolTip="Signals: Cyan = Audio | Amber = Action | Green = Clips (Click to seek)">
+                            <Canvas x:Name="SignalTimelineCanvas" SizeChanged="SignalTimelineCanvas_SizeChanged" />
+                        </Border>
+
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <Button x:Name="PlayPauseBtn" Content="Play" Click="PlayPauseBtn_Click" Width="54" Padding="6,4" Margin="0,0,4,0" />
+                                <Button Content="Play Clip" Click="PlaySelectedClipBtn_Click" Padding="8,4" Margin="0,0,4,0" />
+                                <Button Content="-2s" Click="SeekBackBtn_Click" Padding="6,4" Margin="0,0,3,0" />
+                                <Button Content="+2s" Click="SeekForwardBtn_Click" Padding="6,4" Margin="0,0,6,0" />
+                            </StackPanel>
+
+                            <Grid Grid.Column="1" VerticalAlignment="Center" Margin="4,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="CurrentTimeText" Text="00:00" FontSize="11" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <Slider x:Name="TimelineSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="0"
+                                        PreviewMouseLeftButtonDown="TimelineSlider_DragStart"
+                                        PreviewMouseLeftButtonUp="TimelineSlider_DragEnd"
+                                        ValueChanged="TimelineSlider_ValueChanged"
+                                        VerticalAlignment="Center" />
+                                <TextBlock x:Name="TotalTimeText" Grid.Column="2" Text="00:00" FontSize="11" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                            </Grid>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <Slider x:Name="VolumeSlider" Width="56" Minimum="0" Maximum="1" Value="0.8" ValueChanged="VolumeSlider_ValueChanged" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Preview Volume" />
+                                <Button Content="+ Clip Here" Click="AddClipAtPlayheadBtn_Click" Padding="8,4" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- 3. CLIPS LIST -->
+                <Border Grid.Row="2" Background="{StaticResource BrushBgPanel}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding ClipHeaderSummary}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <CheckBox Content="All Videos" IsChecked="{Binding ShowAllVideosClips}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="11" />
+                                <Button Content="All" Command="{Binding SelectAllClipsCommand}" Padding="7,3" FontSize="11" Margin="0,0,3,0" />
+                                <Button Content="None" Command="{Binding DeselectAllClipsCommand}" Padding="7,3" FontSize="11" Margin="0,0,6,0" />
+                                <Button Content="Start -1s" Command="{Binding NudgeStartCommand}" CommandParameter="-1" Padding="5,3" FontSize="11" Margin="0,0,2,0" />
+                                <Button Content="+1s" Command="{Binding NudgeStartCommand}" CommandParameter="1" Padding="5,3" FontSize="11" Margin="0,0,6,0" />
+                                <Button Content="End -1s" Command="{Binding NudgeEndCommand}" CommandParameter="-1" Padding="5,3" FontSize="11" Margin="0,0,2,0" />
+                                <Button Content="+1s" Command="{Binding NudgeEndCommand}" CommandParameter="1" Padding="5,3" FontSize="11" Margin="0,0,6,0" />
+                                <Button Content="Delete" Command="{Binding DeleteClipCommand}" Padding="7,3" FontSize="11" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ListBox Grid.Row="1" ItemsSource="{Binding VisibleClips}" SelectedItem="{Binding SelectedClip}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <StackPanel Grid.Column="1">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" Padding="4,2" MinWidth="170" Margin="0,0,8,0" />
+                                                <TextBlock Text="{Binding TimeRangeText}" FontSize="11" Foreground="{StaticResource BrushAccentCyan}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                <Border Background="#162A1B" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding TagsText}" FontSize="11" Foreground="#A3E635" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Margin="0,3,0,0" FontSize="11" Foreground="{StaticResource BrushTextMuted}" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding SourceFileName, Mode=OneWay}" />
+                                                <Run Text=" — " />
+                                                <Run Text="{Binding ReasonSummary, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding TranscriptSnippet, StringFormat='&quot;{0}&quot;'}"
+                                                       Visibility="{Binding HasTranscript, Converter={StaticResource BoolToVis}}"
+                                                       FontSize="11" FontStyle="Italic" Foreground="#BAE6FD" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding Score, StringFormat='Score {0:0}'}" FontWeight="Bold" FontSize="12" Foreground="{StaticResource BrushAccentCyan}" HorizontalAlignment="Right" />
+                                            <TextBlock Text="{Binding ExportStatusText}" FontSize="11" Foreground="{StaticResource BrushAccentNvenc}" HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+
+                <!-- 4. MINIMAL BOTTOM EXPORT BAR -->
+                <Border Grid.Row="3" Background="{StaticResource BrushBgPanel}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="230" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="195" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableEncoders}" SelectedValue="{Binding SelectedEncoderPreference}" SelectedValuePath="Value" DisplayMemberPath="Label" />
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding AvailableAspectModes}" SelectedValue="{Binding SelectedAspectMode}" SelectedValuePath="Value" DisplayMemberPath="Label" />
+
+                        <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                            <ProgressBar Value="{Binding ExportProgressPercent, Mode=OneWay}" Maximum="100" Foreground="{StaticResource BrushAccentNvenc}"
+                                         Visibility="{Binding IsExporting, Converter={StaticResource BoolToVis}}" Margin="0,0,0,3" />
+                            <TextBlock Text="{Binding ExportStatusText}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="6" Orientation="Horizontal">
+                            <Button Content="Export Clips" Style="{StaticResource PrimaryNvencButton}" Command="{Binding ExportSelectedCommand}"
+                                    Visibility="{Binding IsExporting, Converter={StaticResource InvBoolToVis}}" Padding="18,7" />
+                            <Button Content="Cancel" Background="#7F1D1D" BorderBrush="#EF4444" Command="{Binding CancelExportCommand}"
+                                    Visibility="{Binding IsExporting, Converter={StaticResource BoolToVis}}" Padding="18,7" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- COLLAPSIBLE ADVANCED SETTINGS DRAWER -->
+            <Border Grid.Column="2" Width="320" Margin="10,0,0,0" Background="{StaticResource BrushBgPanel}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" Padding="12"
+                    Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="ADVANCED SETTINGS" FontSize="12" FontWeight="Bold" Foreground="{StaticResource BrushAccentCyan}" VerticalAlignment="Center" />
+                            <Button Content="Close" Command="{Binding ToggleSettingsCommand}" HorizontalAlignment="Right" Padding="8,3" FontSize="11" />
+                        </Grid>
+
+                        <TextBlock Text="Whisper Keywords (comma-separated)" FontSize="11" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,3" />
+                        <TextBox Text="{Binding KeywordsRaw, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                        <TextBlock Text="Manual Time Ranges (e.g. 01:15-01:35 Boss)" FontSize="11" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,3" />
+                        <TextBox Text="{Binding ManualRangesRaw, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="{Binding AudioSpikeWeight, StringFormat='Audio Spike Weight: {0:0.00}x'}" FontSize="11" />
+                        <Slider Minimum="0" Maximum="2" TickFrequency="0.1" Value="{Binding AudioSpikeWeight}" Margin="0,2,0,6" />
+
+                        <TextBlock Text="{Binding LaughterBurstWeight, StringFormat='Laughter / Reaction Weight: {0:0.00}x'}" FontSize="11" />
+                        <Slider Minimum="0" Maximum="2" TickFrequency="0.1" Value="{Binding LaughterBurstWeight}" Margin="0,2,0,6" />
+
+                        <TextBlock Text="{Binding MotionBurstWeight, StringFormat='Motion / Action Weight: {0:0.00}x'}" FontSize="11" />
+                        <Slider Minimum="0" Maximum="2" TickFrequency="0.1" Value="{Binding MotionBurstWeight}" Margin="0,2,0,6" />
+
+                        <TextBlock Text="{Binding SpeechKeywordWeight, StringFormat='Keyword Weight: {0:0.00}x'}" FontSize="11" />
+                        <Slider Minimum="0" Maximum="2" TickFrequency="0.1" Value="{Binding SpeechKeywordWeight}" Margin="0,2,0,6" />
+
+                        <TextBlock Text="{Binding MinScoreThreshold, StringFormat='Score Threshold: {0:0}'}" FontSize="11" />
+                        <Slider Minimum="15" Maximum="85" TickFrequency="1" Value="{Binding MinScoreThreshold}" Margin="0,2,0,8" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Pre (s)" FontSize="11" Foreground="{StaticResource BrushTextMuted}" />
+                                <TextBox Text="{Binding PreRollSeconds}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Post (s)" FontSize="11" Foreground="{StaticResource BrushTextMuted}" />
+                                <TextBox Text="{Binding PostRollSeconds}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="Max" FontSize="11" Foreground="{StaticResource BrushTextMuted}" />
+                                <TextBox Text="{Binding MaxClipsPerVideo}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox Content="Trim silence / dead air at clip edges" IsChecked="{Binding TrimSilenceBoundaries}" />
+                        <CheckBox Content="Enable Whisper speech scan (if installed)" IsChecked="{Binding EnableWhisperTranscription}" />
+                        <Button Content="Re-Score Clips Now" Command="{Binding ApplyAndRescoreCommand}" Margin="0,6,0,12" />
+
+                        <TextBlock Text="NVIDIA NVENC &amp; EXPORT" FontSize="12" FontWeight="Bold" Foreground="{StaticResource BrushAccentNvenc}" Margin="0,0,0,6" />
+                        <TextBlock Text="NVENC Preset" FontSize="11" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,3" />
+                        <ComboBox ItemsSource="{Binding AvailableNvencPresets}" SelectedValue="{Binding SelectedNvencPreset}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,0,0,8" />
+
+                        <TextBlock Text="{Binding QualityCq, StringFormat='Quality CQ / CRF: {0}'}" FontSize="11" />
+                        <Slider Minimum="12" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding QualityCq}" Margin="0,2,0,6" />
+
+                        <CheckBox Content="CUDA hardware video decode" IsChecked="{Binding UseHardwareDecode}" />
+                        <CheckBox Content="NVENC Spatial &amp; Temporal AQ" IsChecked="{Binding EnableNvencAq}" />
+                        <CheckBox Content="Auto-fallback to QSV / AMF / CPU" IsChecked="{Binding AutoFallbackOnEncoderFailure}" />
+                        <CheckBox Content="Compile merged Highlight Reel" IsChecked="{Binding CompileHighlightReel}" />
+
+                        <TextBlock Text="Output Folder" FontSize="11" Foreground="{StaticResource BrushTextMuted}" Margin="0,6,0,3" />
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding OutputDirectory}" />
+                            <Button Grid.Column="2" Content="Browse" Command="{Binding BrowseOutputFolderCommand}" />
+                        </Grid>
+
+                        <TextBlock Text="TOOLS &amp; PROJECT" FontSize="12" FontWeight="Bold" Foreground="{StaticResource BrushAccentCyan}" Margin="0,0,0,6" />
+                        <Button Content="Setup Local Whisper (whisper.cpp)" Command="{Binding SetupWhisperCommand}" Margin="0,0,0,6" />
+                        <Button Content="Re-Probe GPU &amp; Encoders" Command="{Binding ReProbeHardwareCommand}" Margin="0,0,0,6" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Load Project" Command="{Binding LoadProjectCommand}" />
+                            <Button Grid.Column="2" Content="Save Project" Command="{Binding SaveProjectCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- STATUS FOOTER -->
+        <Border Grid.Row="2" Background="{StaticResource BrushBgPanel}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="14,6">
+            <TextBlock Text="{Binding GlobalStatusText}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" />
+        </Border>
+    </Grid>
+</Window>
